@@ -14,6 +14,7 @@ import pytest
 from PIL import Image
 
 from pixdial.designs import BUILTIN, THEMES, Design, Eased, Still, Theme
+from pixdial.designs.cpu import Radar
 from pixdial.designs.power import History
 from pixdial.devices import Device
 from pixdial.readings import Reading, Value
@@ -255,6 +256,32 @@ def test_the_still_part_is_drawn_at_most_10_times_a_second(tmp_path: Path, monke
         rig.tick()
     gaps = [b - a for a, b in itertools.pairwise(draws)]
     assert len(draws) >= 10 and min(gaps) >= 0.1 - 1e-9
+
+
+def test_wake_jitter_keeps_the_still_redraws_and_the_trails_at_their_rate(
+    tmp_path: Path, monkeypatch: pytest.MonkeyPatch
+) -> None:
+    rig = Rig(tmp_path, ("psu",))
+    rig.set(psu_w=100, working=1, cpu_load=40)
+    rig.run_for(1)
+    design = rig.runner.screens[0].design
+    assert design is not None
+    draws: list[float] = []
+    still = design.still
+
+    def counted() -> Still:
+        draws.append(rig.clock.now)
+        return still()
+
+    monkeypatch.setattr(design, "still", counted)
+    start, i = rig.clock.now, 0
+    while rig.clock.now < start + 2:
+        rig.set(psu_w=100 + i, working=1, cpu_load=40)
+        rig.clock.now += rig.tick() + (0.0004 if i % 2 else 0.0)  # every other wait ends 0.4 ms late
+        i += 1
+    trail = rig.runner.feed.trails[Radar.LOAD_TRAIL]
+    assert len(draws) == pytest.approx(20, abs=1)
+    assert len([t for t in trail.t if t >= start]) == pytest.approx(20, abs=1)
 
 
 def test_rotation_steps_every_panel_each_minute_without_repeats(tmp_path: Path) -> None:
