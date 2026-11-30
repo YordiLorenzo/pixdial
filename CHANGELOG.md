@@ -7,6 +7,10 @@ Versions follow [Semantic Versioning](https://semver.org/spec/v2.0.0.html).
 
 ### Added
 
+- `setup --rapl` opts in to CPU power readings for the panel group, with a dry run and a doctor hint about access.
+- Install instructions for Bazzite, Fedora Atomic and SteamOS, with uv and host udev rules; all three are untested.
+- Troubleshooting links in doctor, plus upgrade, rollback and uninstall instructions for USB and RAPL rules.
+- A versioning policy and `pixdial.PLUGIN_API = 1`; plugins that declare a different API major load with a warning.
 - `pixdial sensors` lists hwmon chips, sensor values and limits, with a source config entry for each sensor.
 - Corsair HXi and RMi PSU power, temperature and fan speed are read by default when a `corsairpsu` chip exists.
 - A panel's `backdrop` key puts your own picture under any design: a PNG, JPEG, GIF, APNG or WebP, dimmed at the
