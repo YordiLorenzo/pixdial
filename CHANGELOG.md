@@ -16,6 +16,7 @@ Versions follow [Semantic Versioning](https://semver.org/spec/v2.0.0.html).
 - A panel's `backdrop` key puts your own picture under any design: a PNG, JPEG, GIF, APNG or WebP, dimmed at the
   edge so the readings stay readable. An animation plays at its own speed. `none` in a layout shows the picture
   alone.
+- Python 3.15 support.
 
 ### Changed
 
