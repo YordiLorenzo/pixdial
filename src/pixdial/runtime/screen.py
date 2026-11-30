@@ -15,7 +15,7 @@ from ..designs import Design, Pixels, Still, with_text
 from ..designs.frame import TextLayer
 from ..designs.geometry import F32
 from ..devices import Device
-from ..readings import Snapshot
+from ..readings import JITTER, Snapshot
 from .backdrop import DECODE, MEMORY, Backdrop, Pictures
 from .report import Report
 from .sender import Sender
@@ -157,7 +157,7 @@ class Screen:
         moving part painted over it if either changed or a fade is under way."""
         design, still, redraw = self.design, self.still, False
         assert design is not None  # tick() draws only with a design
-        if still is None or (still_key != self.still_key and now - self.still_at >= 1 / STILL_FPS):
+        if still is None or (still_key != self.still_key and now - self.still_at >= 1 / STILL_FPS - JITTER):
             still, redraw = draw(design, self.pictures), True
         if not (redraw or moving_key != self.moving_key or self.fade_from is not None):
             return False
