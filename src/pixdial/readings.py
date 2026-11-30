@@ -32,6 +32,9 @@ class Meta:
     label: str | None = None
 
 
+JITTER = 0.005  # s: how late a wait can end on a busy machine; a throttle allows that much less than its period
+
+
 @dataclass(frozen=True, slots=True)
 class TrailSpec:
     """A reading kept every period s over span s, for the designs that draw its past."""
@@ -42,7 +45,8 @@ class TrailSpec:
 
 
 class Trail:
-    """One reading's recent past (t, v), NaN where it was missing. A sample within a period of the last is skipped."""
+    """One reading's recent past (t, v), NaN where it was missing. A sample within a period of the last is skipped,
+    less JITTER, so a wait that ended a little late does not cost the next sample."""
 
     def __init__(self, spec: TrailSpec) -> None:
         self.spec = spec
@@ -51,7 +55,7 @@ class Trail:
         self.v: list[float] = []
 
     def add(self, value: float | None, now: float) -> None:
-        if not self.t or now - self.t[-1] >= self.spec.period * 0.999:
+        if not self.t or now - self.t[-1] >= self.spec.period - JITTER:
             self.t = [*self.t, now][-self.size :]
             self.v = [*self.v, np.nan if value is None else float(value)][-self.size :]
 

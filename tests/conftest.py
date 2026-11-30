@@ -7,7 +7,7 @@ from pathlib import Path
 import pytest
 
 from pixdial.devices import usbfs
-from pixdial.sources import Amdgpu, Cpu, Hwmon, Rapl, amdgpu, hwmon, nvml
+from pixdial.sources import Amdgpu, Cpu, Rapl, amdgpu, hwmon, nvml
 
 
 @pytest.fixture(autouse=True)
@@ -20,11 +20,10 @@ def hardware_defaults(request: pytest.FixtureRequest, tmp_path: Path, monkeypatc
     # Change defaults on the original functions so imported aliases and explicit fixture roots still work.
     monkeypatch.setattr(Cpu.__init__, "__defaults__", (str(stat),))
     monkeypatch.setattr(Rapl.__init__, "__defaults__", (str(tmp_path / "energy_uj"),))
-    monkeypatch.setattr(Hwmon.__init__, "__defaults__", (str(tmp_path / "hwmon"),))
+    monkeypatch.setattr(hwmon, "HWMON", tmp_path / "hwmon")
     monkeypatch.setattr(Amdgpu.__init__, "__defaults__", (str(tmp_path / "drm"),))
     monkeypatch.setattr(amdgpu, "PCI", tmp_path / "pci")
     monkeypatch.setattr(nvml, "LIBRARY", "libnvidia-ml-not-here.so.1")
-    monkeypatch.setattr(hwmon.chips, "__defaults__", (tmp_path / "hwmon",))
     monkeypatch.setattr(usbfs.attached, "__defaults__", (tmp_path / "usb",))
     monkeypatch.setattr(usbfs.products, "__defaults__", (tmp_path / "usb",))
     monkeypatch.setattr(usbfs.holder, "__defaults__", (tmp_path / "usb", tmp_path / "proc"))

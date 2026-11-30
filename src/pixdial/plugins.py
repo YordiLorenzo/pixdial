@@ -8,10 +8,11 @@ config as "module:Class", for a module on the Python path.
 from __future__ import annotations
 
 import importlib
+import warnings
 from collections.abc import Mapping
 from importlib.metadata import entry_points
 
-from . import NAME
+from . import NAME, PLUGIN_API
 
 
 class PluginError(LookupError):
@@ -38,9 +39,11 @@ def resolve[C](kind: str, base: type[C], builtin: Mapping[str, type[C]], name: s
     if ":" in name:
         module, _, attr = name.partition(":")
         try:
-            return checked(getattr(importlib.import_module(module), attr), base, name)
-        except (ImportError, AttributeError) as error:
-            raise PluginError(f"{name}: {error}") from error
+            obj = getattr(importlib.import_module(module), attr)
+        except Exception as error:
+            reason = " ".join(str(error).splitlines()) or type(error).__name__
+            raise PluginError(f"{name}: {reason}; fix the plugin or remove it from the config") from error
+        return checked(obj, base, name)
     found, broken = available(kind, base, builtin)
     if name in found:
         return found[name]
@@ -52,4 +55,11 @@ def resolve[C](kind: str, base: type[C], builtin: Mapping[str, type[C]], name: s
 def checked[C](obj: object, base: type[C], where: str) -> type[C]:
     if not (isinstance(obj, type) and issubclass(obj, base)):
         raise PluginError(f"{where} is not a {base.__name__}")
+    api = getattr(importlib.import_module(obj.__module__), "PLUGIN_API", PLUGIN_API)
+    if api != PLUGIN_API:
+        warnings.warn(
+            f"{where} declares plugin API {api}; pixdial supports {PLUGIN_API}. Update the plugin or pixdial.",
+            UserWarning,
+            stacklevel=2,
+        )
     return obj

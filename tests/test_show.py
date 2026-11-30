@@ -41,8 +41,8 @@ def test_show_reports_a_stale_layout_without_rewriting_it(
     assert main(["--config", str(config), "show"]) == 2
     out = capsys.readouterr()
     assert out.out == ""
-    assert "saved layout" in out.err and reason in out.err
-    assert "pixdial show" in out.err
+    assert str(state) in out.err and reason in out.err
+    assert "pixdial --config" in out.err and "show rotate" in out.err
     assert state.read_text() == stale
 
 
@@ -54,7 +54,7 @@ def test_show_rejects_a_bad_replacement_even_when_the_saved_layout_is_stale(
     assert main(["--config", str(config), "show", "clock"]) == 2
     out = capsys.readouterr()
     assert out.out == ""
-    assert "saved layout" in out.err
+    assert str(state) in out.err and "no design 'removed'" in out.err
     assert state.read_text() == "removed clock\n"
 
 

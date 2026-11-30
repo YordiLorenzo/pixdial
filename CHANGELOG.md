@@ -5,8 +5,30 @@ Versions follow [Semantic Versioning](https://semver.org/spec/v2.0.0.html).
 
 ## [Unreleased]
 
-- `pixdial show` reports a stale saved layout without a traceback and lets you replace it.
+### Added
+
+- `setup --rapl` opts in to CPU power readings for the panel group, with a dry run and a doctor hint about access.
+- Install instructions for Bazzite, Fedora Atomic and SteamOS, with uv and host udev rules; all three are untested.
+- Troubleshooting links in doctor, plus upgrade, rollback and uninstall instructions for USB and RAPL rules.
+- A versioning policy and `pixdial.PLUGIN_API = 1`; plugins that declare a different API major load with a warning.
+- `pixdial sensors` lists hwmon chips, sensor values and limits, with a source config entry for each sensor.
+- Corsair HXi and RMi PSU power, temperature and fan speed are read by default when a `corsairpsu` chip exists.
+- A panel's `backdrop` key puts your own picture under any design: a PNG, JPEG, GIF, APNG or WebP, dimmed at the
+  edge so the readings stay readable. An animation plays at its own speed. `none` in a layout shows the picture
+  alone.
 - Python 3.15 support.
+
+### Changed
+
+- Each panel ticks at its own design's rate, on a fixed grid of deadlines, so an animation keeps its frame rate when
+  the machine is busy and a late frame is skipped, not sent in a burst. A panel's `max_fps` key caps its frames a
+  second, for less CPU.
+
+### Fixed
+
+- `show` explains stale saved layouts, and local plugin import failures name the plugin and how to fix it, without a traceback.
+- The gauges keep at most 32 colour gradients. Before, they kept one for each limit a reading had (a GPU's power
+  limit that changes), about 0.65 MB each, so memory grew without end.
 
 ## [0.1.2] - 2026-11-11
 
