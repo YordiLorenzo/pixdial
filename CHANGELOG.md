@@ -5,6 +5,14 @@ Versions follow [Semantic Versioning](https://semver.org/spec/v2.0.0.html).
 
 ## [Unreleased]
 
+### Added
+
+- `pixdial sensors` lists hwmon chips, sensor values and limits, with a source config entry for each sensor.
+- Corsair HXi and RMi PSU power, temperature and fan speed are read by default when a `corsairpsu` chip exists.
+- A panel's `backdrop` key puts your own picture under any design: a PNG, JPEG, GIF, APNG or WebP, dimmed at the
+  edge so the readings stay readable. An animation plays at its own speed. `none` in a layout shows the picture
+  alone.
+
 ### Changed
 
 - Each panel ticks at its own design's rate, on a fixed grid of deadlines, so an animation keeps its frame rate when
@@ -13,6 +21,7 @@ Versions follow [Semantic Versioning](https://semver.org/spec/v2.0.0.html).
 
 ### Fixed
 
+- `show` explains stale saved layouts, and local plugin import failures name the plugin and how to fix it, without a traceback.
 - The gauges keep at most 32 colour gradients. Before, they kept one for each limit a reading had (a GPU's power
   limit that changes), about 0.65 MB each, so memory grew without end.
 
